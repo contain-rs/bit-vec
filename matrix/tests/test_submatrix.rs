@@ -86,3 +86,10 @@ fn test_submatrix_ranges() {
         }
     }
 }
+
+#[test]
+#[should_panic(expected = "cell index overflow")]
+fn test_submatrix_row_overflow() {
+    let matrix: BitMatrix = BitMatrix::new(4, 70);
+    let _ = matrix.sub_matrix(usize::MAX / 3 + 1..);
+}

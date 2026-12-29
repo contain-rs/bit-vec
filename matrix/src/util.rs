@@ -23,14 +23,15 @@ pub fn blocks_of_rows<R: RangeBounds<usize>>(
     row_size: usize,
 ) -> (Bound<usize>, Bound<usize>) {
     let next = |row: usize| row.checked_add(1).expect("row index overflow");
+    let cell = |row: usize| row.checked_mul(row_size).expect("cell index overflow");
     let start = match rows.start_bound() {
-        Bound::Included(&row) => Bound::Included(row * row_size),
-        Bound::Excluded(&row) => Bound::Included(next(row) * row_size),
+        Bound::Included(&row) => Bound::Included(cell(row)),
+        Bound::Excluded(&row) => Bound::Included(cell(next(row))),
         Bound::Unbounded => Bound::Unbounded,
     };
     let end = match rows.end_bound() {
-        Bound::Included(&row) => Bound::Excluded(next(row) * row_size),
-        Bound::Excluded(&row) => Bound::Excluded(row * row_size),
+        Bound::Included(&row) => Bound::Excluded(cell(next(row))),
+        Bound::Excluded(&row) => Bound::Excluded(cell(row)),
         Bound::Unbounded => Bound::Unbounded,
     };
     (start, end)
