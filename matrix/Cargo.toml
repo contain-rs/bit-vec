@@ -1,6 +1,6 @@
 [package]
 name = "bit-matrix"
-version.workspace = true
+version = "0.10.3"
 rust-version.workspace = true
 authors = [ "Piotr Czarnecki <pioczarn@gmail.com>" ]
 license = "Apache-2.0 OR MIT"
