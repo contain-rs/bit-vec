@@ -8,7 +8,7 @@ use core::ops::{Index, IndexMut};
 use core::slice;
 
 use crate::local_prelude::*;
-use crate::util::{div_rem, round_up_to_next};
+use crate::util::{blocks_of_rows, div_rem, round_up_to_next};
 
 /// Immutable access to a range of matrix's rows.
 pub struct BitSubMatrix<'a, B: BitBlock> {
@@ -147,10 +147,7 @@ impl<'a, B: BitBlock> BitSubMatrixMut<'a, B> {
     /// Returns a slice of the matrix's rows.
     pub fn sub_matrix<R: RangeBounds<usize>>(&self, range: R) -> BitSubMatrix<'_, B> {
         BitSubMatrix {
-            slice: &self.slice[(
-                range.start_bound().map(|&s| s * self.row_size()),
-                range.end_bound().map(|&e| e * self.row_size()),
-            )],
+            slice: &self.slice[blocks_of_rows(range, self.row_size())],
             row_bits: self.row_bits,
         }
     }

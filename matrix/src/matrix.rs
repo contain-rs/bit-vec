@@ -4,7 +4,7 @@ use core::cmp;
 use core::ops::{Index, IndexMut, RangeBounds};
 
 use crate::local_prelude::*;
-use crate::util::round_up_to_next;
+use crate::util::{blocks_of_rows, round_up_to_next};
 
 /// A matrix of bits.
 #[derive(Clone, Debug, Default, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -83,12 +83,8 @@ impl<B: BitBlock> BitMatrix<B> {
     /// Returns a slice of the matrix's rows.
     #[inline]
     pub fn sub_matrix<R: RangeBounds<usize>>(&self, range: R) -> BitSubMatrix<'_, B> {
-        let row_size = round_up_to_next(self.row_bits, B::bits()) / B::bits();
         BitSubMatrix {
-            slice: &self.bit_vec.storage()[(
-                range.start_bound().map(|&s| s * row_size),
-                range.end_bound().map(|&e| e * row_size),
-            )],
+            slice: &self.bit_vec.storage()[blocks_of_rows(range, self.row_size())],
             row_bits: self.row_bits,
         }
     }
@@ -96,15 +92,12 @@ impl<B: BitBlock> BitMatrix<B> {
     /// Returns a slice of the matrix's rows.
     #[inline]
     pub fn sub_matrix_mut<R: RangeBounds<usize>>(&mut self, range: R) -> BitSubMatrixMut<'_, B> {
-        let row_size = self.row_size();
+        let blocks = blocks_of_rows(range, self.row_size());
         // Safety:
         //
         unsafe {
             BitSubMatrixMut {
-                slice: &mut self.bit_vec.storage_mut()[(
-                    range.start_bound().map(|&s| s * row_size),
-                    range.end_bound().map(|&e| e * row_size),
-                )],
+                slice: &mut self.bit_vec.storage_mut()[blocks],
                 row_bits: self.row_bits,
             }
         }
