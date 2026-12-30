@@ -441,7 +441,7 @@ impl BitVec<u32> {
         Default::default()
     }
 
-    /// Creates a `BitVec` that holds `nbits` elements, setting each element
+    /// Creates a `BitVec` that holds `len` elements, setting each element
     /// to `bit`.
     ///
     /// # Examples
@@ -789,8 +789,8 @@ impl<B: BitBlock> BitVec<B> {
     ///
     /// # Safety
     ///
-    /// Calling this method with an out-of-bounds index is undefined behavior
-    /// even if the resulting reference is not used.
+    /// Calling this method with an out-of-bounds index (`i >= self.len()`) is
+    /// undefined behavior even if the returned `bool` is not used.
     ///
     /// # Examples
     ///
@@ -800,7 +800,7 @@ impl<B: BitBlock> BitVec<B> {
     /// let bv = BitVec::from_bytes(&[0b01100000]);
     /// // Safety:
     /// // We access the structure with in-bounds indices (those smaller
-    /// // than 32).
+    /// // than `bv.len()`, which is 8).
     /// unsafe {
     ///     assert_eq!(bv.get_unchecked(0), false);
     ///     assert_eq!(bv.get_unchecked(1), true);
@@ -815,7 +815,7 @@ impl<B: BitBlock> BitVec<B> {
         block & (B::one() << b) != B::zero()
     }
 
-    /// Retrieves a smart pointer to the value at index `i`, or `None` if the index is out of bounds.
+    /// Retrieves a smart pointer to the value at `index`, or `None` if the index is out of bounds.
     ///
     /// # Examples
     ///
@@ -839,12 +839,12 @@ impl<B: BitBlock> BitVec<B> {
         })
     }
 
-    /// Retrieves a smart pointer to the value at index `i`, without doing bounds checking.
+    /// Retrieves a smart pointer to the value at `index`, without doing bounds checking.
     ///
     /// # Safety
     ///
-    /// Calling this method with out-of-bounds `index` may cause undefined behavior even when
-    /// the result is not used.
+    /// Calling this method with an out-of-bounds `index` (`index >= self.len()`)
+    /// is undefined behavior even if the returned `MutBorrowedBit` is not used.
     ///
     /// # Examples
     ///
@@ -1808,7 +1808,7 @@ impl<B: BitBlock> BitVec<B> {
         self.nbits
     }
 
-    /// Sets the number of bits that this `BitVec` considers initialized.
+    /// Sets the length (number of valid bits) of this `BitVec` without maintaining invariants.
     ///
     /// # Safety
     ///
